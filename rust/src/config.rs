@@ -188,8 +188,8 @@ pub enum ARCH {
 impl ARCH {
     pub fn to_str_vector(&self) -> Vec<&str> {
         match self {
-            ARCH::X32 => vec![ARCH_X86, "i386", "x32"],
-            ARCH::X64 => vec![ARCH_X64, "amd64", "x64", "i686", "ia64"],
+            ARCH::X32 => vec![ARCH_X86, "i386", "x32", "i686"],
+            ARCH::X64 => vec![ARCH_X64, "amd64", "x64", "ia64"],
             ARCH::ARM64 => vec![ARCH_ARM64, "aarch64", "arm"],
             ARCH::ARMV7 => vec![ARCH_ARM7L, "armv7l"],
         }
@@ -267,6 +267,31 @@ impl BooleanKey<'_> {
 fn get_env_name(suffix: &str) -> String {
     let suffix_uppercase: String = suffix.replace('-', "_").to_uppercase();
     concat(ENV_PREFIX, suffix_uppercase.as_str())
+}
+
+#[cfg(test)]
+mod env_name_tests {
+    use super::*;
+
+    #[test]
+    fn get_env_name_simple_key() {
+        assert_eq!(get_env_name("browser"), "SE_BROWSER");
+    }
+
+    #[test]
+    fn get_env_name_dashes_become_underscores() {
+        assert_eq!(get_env_name("browser-version"), "SE_BROWSER_VERSION");
+    }
+
+    #[test]
+    fn get_env_name_mixed_case_uppercased() {
+        assert_eq!(get_env_name("Cache-Path"), "SE_CACHE_PATH");
+    }
+
+    #[test]
+    fn get_env_name_empty_suffix() {
+        assert_eq!(get_env_name(""), "SE_");
+    }
 }
 
 fn get_config() -> Result<Table, Error> {
